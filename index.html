@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-l="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCED 431 final project</title>
+<meta name="claude:search" content="A bilingual (Turkish/English) project website for a SCED 431 final project: three consecutive lesson plans on solving trigonometric equations (MAT.11.3.2). It holds the First Pit Stop paper, a water wheel simulation, worksheets, guidelines and three draft lesson plan templates that can be printed to PDF. Plum, rose, peach and cream colour palette.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed plum sidebar with page list and language toggle; cream paper content column; one page visible at a time. */
+:root{
+  --plum:#601D49; --rose:#BD5579; --peach:#EA9D9D; --cream:#FFEBB8;
+  --paper:#FFF8E4; --ink:#2E0E24; --muted:#6B4A5E; --line:#E9D3B0;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+html[data-l=tr] .en,html[data-l=en] .tr{display:none!important}
+a{color:var(--plum)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:2.2rem;color:var(--plum)} h2{font-size:1.45rem;color:var(--plum)} h3{font-size:1.1rem}
+p{max-width:68ch;margin:0 0 1em}
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.side{background:var(--plum);color:var(--cream);padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.25rem;line-height:1.15}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.82rem;color:var(--peach);margin-top:4px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{color:var(--cream);text-decoration:none;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.97rem}
+.side nav a:hover{background:rgba(255,235,184,.14)}
+.side nav a[aria-current=page]{background:var(--cream);color:var(--plum);font-weight:600}
+.side .grp{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--peach);margin:10px 10px 2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--peach);flex:none}
+.dot.ok{background:#9FD8A8}
+.lang{display:flex;border:1.5px solid var(--peach);border-radius:999px;overflow:hidden;width:max-content}
+.lang button{all:unset;cursor:pointer;padding:5px 16px;font-weight:600;color:var(--cream)}
+.lang button[aria-pressed=true]{background:var(--peach);color:var(--plum)}
+.lang button:focus-visible{outline:3px solid var(--cream);outline-offset:-3px}
+main{padding:40px clamp(18px,4vw,56px) 64px;max-width:1040px;width:100%}
+.page{display:none}.page.on{display:block}
+.eyebrow{font-size:.85rem;color:var(--rose);font-weight:600;margin-bottom:6px}
+.lead{font-size:1.15rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--peach);color:var(--plum)}
+.pill.done{background:#CBEACF;color:#1F4A29}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0 28px}
+.card{background:#fff;border:1px solid var(--line);border-left:6px solid var(--rose);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;color:var(--plum)}
+.card p{margin:0;font-size:.95rem;color:var(--muted)}
+.card a.go{margin-top:auto;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--plum);color:var(--cream);border:0;border-radius:8px;padding:9px 16px;font:600 .95rem var(--body);cursor:pointer;text-decoration:none}
+.btn:hover{background:#4a1537}
+.btn.alt{background:var(--cream);color:var(--plum);border:1.5px solid var(--plum)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.note{background:var(--cream);border-radius:10px;padding:12px 16px;margin:16px 0;max-width:72ch;font-size:.95rem}
+.steps{display:grid;gap:12px;margin:16px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px 12px 56px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--plum);color:var(--cream);display:grid;place-items:center;font-family:var(--display);font-weight:700}
+.steps b{color:var(--plum)}
+.layer{margin:0 0 18px}
+.layer h3{color:var(--plum);border-bottom:2px solid var(--peach);padding-bottom:4px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.ideas li{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;gap:10px;align-items:flex-start}
+.ideas .id{font-family:var(--display);font-weight:700;color:var(--rose);min-width:2.2em}
+.ideas li.star{border-color:var(--rose);background:#FFF1F2}
+.ideas label{display:flex;gap:10px;cursor:pointer;width:100%;align-items:flex-start}
+.ideas input{margin-top:5px;accent-color:var(--plum)}
+.ideas li.picked{background:var(--peach);border-color:var(--plum)}
+/* pitstop viewer */
+.viewer{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0}
+.viewer img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}
+.vbar{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}
+.thumbs button{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;line-height:0;position:relative}
+.thumbs button[aria-current=true]{border-color:var(--rose)}
+.thumbs img{width:100%;height:auto;border:0}
+.thumbs button:focus-visible{outline:3px solid var(--rose)}
+.simwrap{border:2px solid var(--plum);border-radius:12px;overflow:hidden;background:#fff}
+.simwrap iframe{display:block;width:100%;height:820px;border:0}
+.wsimgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:16px 0}
+.wsimgs img{width:100%;height:auto;border:1px solid var(--line);background:#fff}
+/* plans */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 24px}
+.meta div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.93rem}
+.meta b{display:block;color:var(--rose);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.part{margin:0 0 28px;padding-top:6px}
+.part>h2{display:flex;gap:10px;align-items:baseline}
+.part>h2 span.n{background:var(--plum);color:var(--cream);border-radius:6px;padding:0 9px;font-size:1rem}
+.ph{color:var(--muted);font-style:italic;border:1.5px dashed var(--peach);border-radius:8px;padding:10px 14px;background:#fff;max-width:72ch}
+.tbl{overflow-x:auto;margin:8px 0 18px}
+table{border-collapse:collapse;width:100%;min-width:560px;background:#fff}
+th,td{border:1px solid var(--plum);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--plum);color:var(--cream);font-family:var(--display)}
+td{height:64px;color:var(--muted);font-style:italic}
+th:last-child,td:last-child{width:110px}
+.sub{margin:18px 0 6px;color:var(--plum)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mobtop{display:none}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:column}
+  .side nav{flex-direction:row;flex-wrap:wrap}
+  h1{font-size:1.8rem}
+  .simwrap iframe{height:900px}
+}
+/* paper look: grey-plum desk, white LaTeX-style sheet */
+body{background:#EFE2D2}
+.page.on{background:#fff;box-shadow:0 1px 2px rgba(90,55,35,.16),0 14px 34px rgba(90,55,35,.20);padding:46px clamp(18px,5vw,66px) 54px;border-radius:2px;font-family:'KaTeX_Main','Latin Modern Roman','Times New Roman',serif;font-size:18px;line-height:1.5}
+.page.on h1,.page.on h2,.page.on h3,.page.on .btn,.page.on th{font-family:'KaTeX_Main','Latin Modern Roman','Times New Roman',serif;font-weight:700}
+.page.on h1{font-size:2rem}
+.page.on .ov td{font-style:normal;height:auto;color:var(--ink);font-size:16px}
+.refs p{padding-left:2em;text-indent:-2em;margin:.5em 0}
+.page.on h2{border-bottom:2px solid var(--rose);padding-bottom:4px}
+.page.on .eyebrow,.page.on .pill{font-family:'KaTeX_Main',serif}
+.page.on .card,.page.on .meta div,.page.on .steps li,.page.on .ideas li{background:#fff}
+.tbl2 td,.tbl3 td,.tbl4 td{height:auto;color:var(--ink);font-style:normal;font-size:16px}
+.tbl2 td:last-child,.tbl2 th:last-child{width:auto}
+.tbl2 td:first-child{font-weight:700;color:var(--plum);width:160px}
+.tbl3 td:nth-child(1),.tbl3 td:nth-child(2),.tbl3 th:nth-child(1),.tbl3 th:nth-child(2){width:42%}
+.tbl4 td:first-child,.tbl4 th:first-child{width:36px;text-align:center}
+.tbl4 td:last-child,.tbl4 th:last-child{width:150px}
+.subrow td{background:var(--cream);font-weight:700;color:var(--plum)}
+.page.on .tbl2 th{background:var(--plum)}
+.page.on .note{font-family:'KaTeX_Main',serif}
+.pdfbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.pdfbar .btn{font-size:1rem}
+details.sim{margin:14px 0 20px;border:1.5px solid var(--plum);border-radius:8px;padding:8px 14px;background:#fff}
+details.sim summary{cursor:pointer;font-weight:700;color:var(--plum)}
+details.sim iframe{display:block;width:100%;height:820px;border:0;margin-top:10px}
+.wsimgs.three{grid-template-columns:1fr;max-width:820px;margin-left:auto;margin-right:auto}
+.wsimgs img{box-shadow:0 2px 8px rgba(90,55,35,.2)}
+@media print{.page.on{box-shadow:none!important;padding:0!important}body{background:#fff!important}}
+@media print{
+  @page{margin:16mm}
+  body{background:#fff;font-size:11pt}
+  .side,.noprint,.btn,.row{display:none!important}
+  .shell{display:block}
+  main{padding:0;max-width:none}
+  .page{display:none!important}.page.on{display:block!important}
+  .part{break-inside:auto}
+  tr,.ideas li{break-inside:avoid}
+  .ph{border-color:#999}
+  th{background:#601D49!important;color:#FFEBB8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ideas li.picked{background:#EA9D9D!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side noprint">
+  <div class="brand">SCED 431<small><span class="tr">Final projesi · MAT.11.3.2</span><span class="en">Final project · MAT.11.3.2</span></small></div>
+  
+  <nav aria-label="Pages">
+    <a href="#home" data-p="home"><span><span class="tr">Ana sayfa</span><span class="en">Home</span></span></a>
+    <div class="grp"><span class="tr">Kaynak</span><span class="en">Background</span></div>
+    <a href="#pitstop" data-p="pitstop"><span><span class="tr">First Pit Stop</span><span class="en">First Pit Stop</span></span><i class="dot ok"></i></a>
+    <div class="grp"><span class="tr">Ders planları</span><span class="en">Lesson plans</span></div>
+    <a href="#overview" data-p="overview"><span><span class="tr">Ünite genel bakışı</span><span class="en">Unit overview</span></span><i class="dot ok"></i></a>
+    <a href="#plan-1" data-p="plan-1"><span><span class="tr">Ders planı 1</span><span class="en">Lesson plan 1</span></span><i class="dot ok"></i></a>
+    <a href="#plan-2" data-p="plan-2"><span><span class="tr">Ders planı 2</span><span class="en">Lesson plan 2</span></span><i class="dot ok"></i></a>
+    <a href="#plan-3" data-p="plan-3"><span><span class="tr">Ders planı 3</span><span class="en">Lesson plan 3</span></span><i class="dot ok"></i></a>
+    <div class="grp"><span class="tr">Materyaller</span><span class="en">Materials</span></div>
+    <a href="#simulations" data-p="simulations"><span><span class="tr">Simülasyonlar</span><span class="en">Simulations</span></span><i class="dot ok"></i></a>
+    <a href="#worksheets" data-p="worksheets"><span><span class="tr">Etkinlik kağıtları</span><span class="en">Worksheets</span></span><i class="dot ok"></i></a>
+    <div class="grp"><span class="tr">Proje</span><span class="en">Project</span></div>
+    <a href="#guidelines" data-p="guidelines"><span><span class="tr">Yönergeler</span><span class="en">Guidelines</span></span></a>
+    <a href="#sources" data-p="sources"><span><span class="tr">Kaynaklar ve YZ</span><span class="en">Sources and AI</span></span><i class="dot ok"></i></a>
+  </nav>
+  <div style="margin-top:auto;font-size:.82rem;color:var(--peach)">Fatma Durut<br>Boğaziçi University</div>
+</aside>
+
+<main>
+<!-- HOME -->
+<section class="page" id="p-home">
+  <div class="eyebrow"><span class="tr">Teaching Methods in Secondary School Mathematics</span><span class="en">Teaching Methods in Secondary School Mathematics</span></div>
+  <h1><span class="tr">Trigonometrik denklemler: üç ardışık ders planı</span><span class="en">Trigonometric equations: three consecutive lesson plans</span></h1>
+  <p class="lead"><span class="tr">Kazanım MAT.11.3.2: Trigonometrik fonksiyonlarla ifade edilen denklemlerle ilgili problemleri çözer. Bu site final projesinin çalışma alanıdır. Ders planları 1, 2 ve 3 hazırdır.</span><span class="en">Outcome MAT.11.3.2: solves problems involving equations expressed with trigonometric functions. This site presents the final project: three consecutive lesson plans with their worksheets, answer keys and simulations.</span></p>
+  <div class="cards">
+    <div class="card"><h3>First Pit Stop</h3><p><span class="tr">Ne öğretilecek: tanımlar, büyük fikirler, neden öğretilir. Ana kaynağımız.</span><span class="en">What to teach: definitions, big ideas, why teach it. The main source of the lesson plans.</span></p><a class="go" href="#pitstop"><span class="tr">Aç →</span><span class="en">Open →</span></a></div>
+    <div class="card"><h3><span class="tr">Ders planı 1</span><span class="en">Lesson plan 1</span></h3><p><span class="tr">Dönme dolap: sin x = c. Plan, çalışma kağıdı, cevap anahtarı, simülasyon ve PDF'ler hazır.</span><span class="en">Ferris wheel: sin x = c. Lesson plan, worksheet, answer key and simulation.</span></p><a class="go" href="#plan-1"><span class="tr">Aç →</span><span class="en">Open →</span></a></div>
+    <div class="card"><h3><span class="tr">Ders planı 2</span><span class="en">Lesson plan 2</span></h3><p><span class="tr">Su çarkı: k sin(mt)+s = c. Plan, çalışma kağıdı, cevap anahtarı, simülasyon ve PDF'ler hazır.</span><span class="en">Water wheel: k sin(mt)+s = c. Lesson plan, worksheet, answer key and simulation.</span></p><a class="go" href="#plan-2"><span class="tr">Aç →</span><span class="en">Open →</span></a></div>
+    <div class="card"><h3><span class="tr">Ders planı 3</span><span class="en">Lesson plan 3</span></h3><p><span class="tr">Sarkaçlar: özdeşlik ve denklem, periyot ve çözüm sayısı, bütün çözümler. 2 ders saati; plan, çalışma kağıdı, cevap anahtarı, simülasyon ve PDF'ler hazır.</span><span class="en">Pendulums: identity and equation, period and number of solutions, all solutions. 2 lesson periods; lesson plan, worksheet, answer key and simulation.</span></p><a class="go" href="#plan-3"><span class="tr">Aç →</span><span class="en">Open →</span></a></div>
+    <div class="card"><h3><span class="tr">Materyaller</span><span class="en">Materials</span></h3><p><span class="tr">Simülasyonlar ve etkinlik kağıtları, derse göre sıralı.</span><span class="en">Simulations and worksheets, in lesson order.</span></p><a class="go" href="#worksheets"><span class="tr">Etkinlik kağıtları →</span><span class="en">Worksheets →</span></a></div>
+  </div>
+  <h2><span class="tr">Proje üç adımdan oluşuyor</span><span class="en">The project has three steps</span></h2>
+  <ol class="steps">
+    <li><b>First Pit Stop</b> — <span class="tr">ne öğretilecek: tanımlar, özellikler, ispatlar, matematiksel büyük fikirler, neden öğretiliriz.</span><span class="en">what to teach: definitions, properties, proofs, mathematical big ideas, why we teach it.</span></li>
+    <li><b>Second Pit Stop</b> — <span class="tr">genel tanım ve bir mikro öğretim görevi (Su çarkı).</span><span class="en">a general description and one micro-teaching task (Water Wheel).</span></li>
+    <li><b>Third Pit Stop</b> — <span class="tr">ünite için üç ardışık ders planı, ders planı yönergesine göre.</span><span class="en">three consecutive lesson plans for the unit, following the lesson plan guidelines.</span></li>
+  </ol>
+  <div class="note"><span class="tr">Üç planın birbirine nasıl bağlandığını <a href="#overview">Ünite genel bakışı</a> sayfasında görebilirsin; kaynaklar ve yapay zekâ açıklaması <a href="#sources">Kaynaklar ve YZ</a> sayfasındadır.</span><span class="en">You can see how the three plans connect on the <a href="#overview">Unit overview</a> page; the references and the AI statement are on the <a href="#sources">Sources and AI</a> page.</span></div>
+</section>
+
+<!-- PITSTOP -->
+<section class="page" id="p-pitstop">
+  <div class="eyebrow">Pit Stop 1</div>
+  <h1>First Pit Stop: What to Teach</h1>
+  <p class="lead"><span class="tr">Ana kaynağımız. 29 sayfa; ders planları bu belgedeki büyük fikirlere dayanır.</span><span class="en">The main source of the lesson plans. 29 pages; the lesson plans build on the big ideas in this paper.</span></p>
+  
+  <div class="viewer">
+    <img id="pv-img" alt="Pit Stop page" src="pitstop-p-01.jpg">
+    <div class="vbar noprint">
+      <button class="btn alt" id="pv-prev">←</button>
+      <span id="pv-num" aria-live="polite">1 / 29</span>
+      <button class="btn alt" id="pv-next">→</button>
+    </div>
+    <div class="thumbs noprint" id="pv-thumbs"></div>
+  </div>
+  <h2><span class="tr">Büyük fikirler özeti</span><span class="en">Big ideas at a glance</span></h2>
+  <p><span class="tr">★ ile işaretliler Pit Stop'ta ders planlarında ele alınacak olanlardır. Hangi planda hangisinin işleneceğine sonra birlikte karar veririz.</span><span class="en">Ideas marked ★ are the ones the Pit Stop says will be addressed in the lesson plans. The big ideas of each lesson are listed on the Unit overview page.</span></p>
+  <div id="ideas-static"></div>
+</section>
+
+<!-- PLANS (filled by script) -->
+<section class="page" id="p-plan-1"></section>
+<section class="page" id="p-plan-2"></section>
+<section class="page" id="p-plan-3"></section>
+
+<!-- SIMULATIONS -->
+<section class="page" id="p-simulations">
+  <div class="eyebrow"><span class="tr">Etkileşimli materyal</span><span class="en">Interactive material</span></div>
+  <h1><span class="tr">Simülasyonlar</span><span class="en">Simulations</span></h1>
+  <p class="lead"><span class="tr">Simülasyonlar İngilizce açılır; sağ üstteki TR/EN düğmesi dili değiştirir.</span><span class="en">Each simulation can be used here or opened in a new tab.</span></p>
+  <h2><span class="tr">Ders planı 1: Dönme dolap</span><span class="en">Lesson plan 1: Ferris wheel</span></h2>
+  <p><span class="tr">Dönme dolap, cetvel ve y = sin x grafiği birlikte. Çözümler önce gizli: önce tahmin, sonra göster.</span><span class="en">Ferris wheel, ruler and the graph of y = sin x together. Solutions are hidden at first: guess, then reveal.</span></p>
+  <div class="row noprint"><a class="btn" href="simulation-l1.html" target="_blank" rel="noopener"><span class="tr">Yeni sekmede aç</span><span class="en">Open in a new tab</span></a></div>
+  <div class="simwrap noprint"><iframe src="simulation-l1.html" title="Lesson 1 simulation" loading="lazy"></iframe></div>
+  <h2 style="margin-top:28px"><span class="tr">Ders planı 2: Su çarkı</span><span class="en">Lesson plan 2: Water wheel</span></h2>
+  <p><span class="tr">Çark yarıçapı 4 m, bir tur 12 s. Kaydırıcılarla k, m, s ve nehir seviyesi c değişir; çark, grafik ve birim çember birlikte hareket eder.</span><span class="en">Wheel radius 4 m, one turn 12 s. Sliders change k, m, s and the river level c; the wheel, the graph and the unit circle move together.</span></p>
+  <div class="row noprint"><a class="btn" href="simulation-l2.html" target="_blank" rel="noopener"><span class="tr">Yeni sekmede aç</span><span class="en">Open in a new tab</span></a></div>
+  <div class="simwrap noprint"><iframe src="simulation-l2.html" title="Lesson 2 simulation" loading="lazy"></iframe></div>
+  <h2 style="margin-top:28px"><span class="tr">Ders planı 3</span><span class="en">Lesson plan 3</span></h2>
+  <p><span class="tr">Üç sarkaç (A, B, D), konum grafiği ve seviye çizgisi c birlikte. “Zamanları göster” ile çözümler ve sayıları görülür.</span><span class="en">Three pendulums (A, B, D), the position graph and the level line c together. “Show the times” reveals the solutions and their number.</span></p>
+  <div class="row noprint"><a class="btn" href="simulation-l3.html" target="_blank" rel="noopener"><span class="tr">Yeni sekmede aç</span><span class="en">Open in a new tab</span></a></div>
+  <div class="simwrap noprint"><iframe src="simulation-l3.html" title="Lesson 3 simulation" loading="lazy"></iframe></div>
+</section>
+
+<!-- OVERVIEW -->
+<section class="page" id="p-overview">
+  <div class="eyebrow"><span class="tr">Üç ders bir arada</span><span class="en">The three lessons together</span></div>
+  <h1><span class="tr">Ünite genel bakışı</span><span class="en">Unit overview</span></h1>
+  <p><span class="tr">Üç ders planı, MAT.11.3.2 kazanımı için ardışık bir dizidir. Her ders bir öncekinin sorusuyla açılır ve aynı stratejiyi yeni bir durumda yeniden kullanır: yeni durumu $\sin\theta=c$ biçimine getirmek, bir turdaki çözümleri çemberde bulmak, sonra bütün çözümleri yazmak.</span><span class="en">The three lesson plans form a consecutive sequence for the outcome MAT.11.3.2. Each lesson opens with the question left by the previous one and reuses the same strategy in a new situation: bring the new situation to the form $\sin\theta=c$, find the solutions of one turn on the circle, then write all the solutions.</span></p>
+  <h2><span class="tr">Dersler</span><span class="en">The lessons</span></h2>
+  <div class="tbl ov"><table><thead><tr><th><span class="tr">Ders</span><span class="en">Lesson</span></th><th><span class="tr">Bağlam</span><span class="en">Context</span></th><th><span class="tr">Denklem</span><span class="en">Equation</span></th><th><span class="tr">Süre</span><span class="en">Time</span></th></tr></thead><tbody>
+   <tr><td><a href="#plan-1">1</a></td><td><span class="tr">Dönme dolap, K kabini ve cetvel</span><span class="en">Ferris wheel, cabin K and a ruler</span></td><td>$\sin x=c$</td><td>2 × 40 <span class="tr">dk</span><span class="en">min</span></td></tr>
+   <tr><td><a href="#plan-2">2</a></td><td><span class="tr">Su çarkı, kanat ve nehir</span><span class="en">Water wheel, paddle and river</span></td><td>$k\sin(mt)+s=c$</td><td>40 <span class="tr">dk</span><span class="en">min</span></td></tr>
+   <tr><td><a href="#plan-3">3</a></td><td><span class="tr">Müzedeki sarkaçlar</span><span class="en">Pendulums in a museum</span></td><td>$30\cos\frac{\pi t}{3}=c$, $30\sin(\pi t)=c$, $\sin\theta=\cos\theta$</td><td>2 × 40 <span class="tr">dk</span><span class="en">min</span></td></tr>
+  </tbody></table></div>
+  <h2><span class="tr">Büyük fikirler hangi derste?</span><span class="en">Which big ideas where?</span></h2>
+  <div class="tbl ov"><table><thead><tr><th><span class="tr">Büyük fikir</span><span class="en">Big idea</span></th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>
+   <tr><td>$\bigstar$1 <span class="tr">Denklem iki fonksiyonu karşılaştırır</span><span class="en">An equation compares two functions</span></td><td>●</td><td>●</td><td>●</td></tr>
+   <tr><td>$\bigstar$2 <span class="tr">Özellikler (görüntü kümesi, simetri) çözüm kümesini belirler</span><span class="en">Properties (range, symmetry) determine the solution set</span></td><td>●</td><td>●</td><td>●</td></tr>
+   <tr><td>$\bigstar$3 <span class="tr">Özdeşlikler ve denk biçimler</span><span class="en">Identities and equivalent forms</span></td><td></td><td>● <span class="tr">($\theta=mt$)</span><span class="en">($\theta=mt$)</span></td><td>● <span class="tr">(özdeşlik)</span><span class="en">(identity)</span></td></tr>
+   <tr><td>$\bigstar$4 <span class="tr">Temsiller ve modelleme</span><span class="en">Representations and modelling</span></td><td>●</td><td>●</td><td>●</td></tr>
+   <tr><td>$\bigstar$5 <span class="tr">Özdeşlik ile denklem farklıdır</span><span class="en">An identity differs from an equation</span></td><td></td><td></td><td>●</td></tr>
+   <tr><td>$\bigstar$6 <span class="tr">Periyot çözüm sayısını belirler</span><span class="en">The period governs the number of roots</span></td><td></td><td></td><td>●</td></tr>
+   <tr><td>$\bigstar$7 <span class="tr">Çözüm kümesi tam sayı parametreli bir ailedir</span><span class="en">The solution set is a family with an integer parameter</span></td><td>●</td><td></td><td>●</td></tr>
+   <tr><td>$\bigstar$E <span class="tr">Grafik ve simülasyonla tahmin, çözüm, doğrulama</span><span class="en">Conjecture, solution and verification with graph and simulation</span></td><td>●</td><td>●</td><td>●</td></tr>
+  </tbody></table></div>
+  <p class="noprint"><span class="tr">● = o derste ele alınır. Fikirlerin açıklamaları “Yönergeler” sayfasındaki büyük fikirler listesindedir.</span><span class="en">● = addressed in that lesson. The ideas are described in the list of big ideas on the “Guidelines” page.</span></p>
+  <h2><span class="tr">Dersler nasıl birbirine bağlanıyor?</span><span class="en">How the lessons connect</span></h2>
+  <ul>
+   <li><span class="tr"><b>Ders 1 → Ders 2.</b> Ders 1 “Dolap daha hızlı dönseydi?” sorusuyla biter; Ders 2 bu soruyu hatırlatarak başlar. Hız $m$ olarak girer ve $\theta=mt$ dönüşümü Ders 1'deki $\sin x=c$ denklemine götürür.</span><span class="en"><b>Lesson 1 → Lesson 2.</b> Lesson 1 ends with “What if the wheel turned faster?”; Lesson 2 opens by recalling it. The speed enters as $m$ and the substitution $\theta=mt$ leads back to the equation $\sin x=c$ of Lesson 1.</span></li>
+   <li><span class="tr"><b>Ders 2 → Ders 3.</b> Ders 2 “Kanat tepeden başlasaydı?” sorusuyla biter; Ders 3'te B sarkacı sağ uçtan başlar ve kosinüs ile sinüs arasındaki özdeşliğe götürür. Ders 3'ün sonunda $\theta=mt$ ve “bir turu çöz, sonra tekrar et” stratejisi tüm çözümlerin yazılmasına varır.</span><span class="en"><b>Lesson 2 → Lesson 3.</b> Lesson 2 ends with “What if the paddle started at the top?”; in Lesson 3 pendulum B starts at the right end, which leads to the identity between cosine and sine. At the end of Lesson 3 the substitution $\theta=mt$ and the strategy “solve one turn, then repeat” lead to writing all the solutions.</span></li>
+   <li><span class="tr"><b>Ortak gösterim.</b> Yükseklik ya da konum düzeyi her derste $c$, hız (frekans) $m$, açı $\theta$, tam sayı parametre $n$. Ders 3'te konum $d(t)$ ile gösterilir.</span><span class="en"><b>Shared notation.</b> The level of height or position is $c$ in every lesson, the speed (frequency) is $m$, the angle is $\theta$ and the integer parameter is $n$. In Lesson 3 the position is written $d(t)$.</span></li>
+   <li><span class="tr"><b>Ortak araçlar.</b> Birim çember, “Zamanları göster” düğmeli simülasyon, aynı çalışma kağıdı düzeni (MEB tarzı, yazma alanlı) ve her dersin sonunda çıkış kâğıdı ile fazla alıştırma soruları.</span><span class="en"><b>Shared tools.</b> The unit circle, a simulation with a “Show the times” switch, the same worksheet layout (MEB style, with writing space), and in every lesson an exit slip and overlearning questions.</span></li>
+   <li><span class="tr"><b>İlerleme.</b> Ders 1'de değerleri cetvelden ve çemberden okuyup denklemi çözeriz; Ders 2'de parametreler ve dönüşümle yeni denklemi bildiğimize çeviririz; Ders 3'te eşitliğin türünü ayırt eder, çözümlerin sayısını periyottan tahmin eder ve bütün çözümleri yazarız.</span><span class="en"><b>Progression.</b> In Lesson 1 we read values from a ruler and the circle and solve the equation; in Lesson 2 we turn a new equation into a known one with parameters and a substitution; in Lesson 3 we tell the type of an equality, predict the number of solutions from the period, and write all the solutions.</span></li>
+  </ul>
+</section>
+
+<!-- WORKSHEETS -->
+<section class="page" id="p-worksheets">
+  <div class="eyebrow"><span class="tr">Etkinlik kağıtları</span><span class="en">Activity sheets</span></div>
+  <h1><span class="tr">Etkinlik kağıtları ve cevap anahtarları</span><span class="en">Worksheets and answer keys</span></h1>
+  <p><span class="tr">Her ders için aynı düzen: çalışma kağıdı (öğrenci), cevap anahtarı (öğretmen). Fazla alıştırma soruları ders planı PDF'inin içindedir.</span><span class="en">The same layout for every lesson: the worksheet (students) and the answer key (teacher). The overlearning questions are inside each lesson plan.</span></p>
+  <div id="ws-lessons"></div>
+  
+  
+</section>
+
+<!-- GUIDELINES -->
+<section class="page" id="p-guidelines">
+  <div class="eyebrow"><span class="tr">Ders yönergelerinin özeti</span><span class="en">Summary of the course guidelines</span></div>
+  <h1><span class="tr">Yönergeler</span><span class="en">Guidelines</span></h1>
+  <p><span class="tr">Bu özet, hocanın verdiği iki belgeden kendi cümlelerimizle yazıldı. Teslimden önce özgün belgelere bakılmalıdır.</span><span class="en">This summary, in my own words, lists the requirements of the two course documents that this project follows.</span></p>
+  <h2><span class="tr">Final projesi</span><span class="en">Final project</span></h2>
+  <p><span class="tr">Final projesi, üç ardışık ders planından oluşan bir öğretim dizisidir. Bir ders saatinden çok daha fazlasını, bir üniteyi planlıyormuşsun gibi düşün. İkinci Pit Stop'taki mikro öğretim görevi üç plandan biridir.</span><span class="en">The final project is an instruction sequence of three consecutive lesson plans. Think of it as planning a unit, much more than one class hour. The micro-teaching task from the Second Pit Stop is one of the three plans.</span></p>
+  <h3><span class="tr">Mikro öğretim değerlendirme ölçütleri</span><span class="en">Micro-teaching grading criteria</span></h3>
+  <ul><li><span class="tr">Görev, büyük fikirlerle uyumlu mu?</span><span class="en">Does the task match the big ideas?</span></li><li><span class="tr">Yüksek kaliteli etkileşimle kavramsal gelişim için yeterli zaman var mı?</span><span class="en">Is there enough time for conceptual development through high-quality interaction?</span></li><li><span class="tr">Geri bildirimler plana yansıtıldı mı?</span><span class="en">Is the feedback used in the plan?</span></li></ul>
+  <h2><span class="tr">Ders planı: dört bölüm</span><span class="en">Lesson plan: four parts</span></h2>
+  <ol class="steps">
+    <li><b><span class="tr">Konu</span><span class="en">Topic</span></b> — <span class="tr">diğer konularla bağlantılar; kazanımın ne kadar derin ve geniş ele alındığı.</span><span class="en">connections with other topics; how deep and how broad the outcome is handled.</span></li>
+    <li><b><span class="tr">Matematiksel büyük fikirler</span><span class="en">Mathematical big ideas</span></b> — <span class="tr">büyük fikirleri belirle ve bu derste ele alınanları vurgula.</span><span class="en">identify the big ideas and highlight the ones this teaching addresses.</span></li>
+    <li><b><span class="tr">Ders planı</span><span class="en">Lesson plan</span></b> — <span class="tr">(a) materyaller, (b) ön bilgi, (c) giriş: motivasyon ve ön bilgi tekrarı, (d) matematiksel görev(ler), (e) sonuç: dersin sentezi, (f) fazla alıştırma soruları ve neden seçildikleri, nasıl sıralandıkları. (c), (d) ve (e) üç sütunlu tablodur: Öğretmen etkinlikleri, Öğrenci etkinlikleri, Süre.</span><span class="en">(a) materials, (b) prerequisite knowledge, (c) introduction: motivation and review of prerequisites, (d) mathematical task(s), (e) review: synthesis at the end, (f) overlearning practice questions, with why they were chosen and how they are ordered. Parts (c), (d) and (e) are three-column tables: Teacher activities, Students' activities, Time allocated.</span></li>
+    <li><b><span class="tr">Değerlendirme</span><span class="en">Assessment</span></b> — <span class="tr">biçimlendirici ve toplam değerlendirme seçenekleri.</span><span class="en">formative and summative options.</span></li>
+  </ol>
+  <div class="note"><span class="tr">Örnek projede (limit ünitesi) her bölümün başında amaçlar, süre (ders saati), materyaller ve değerlendirme yer alıyor; sonra iki sütunlu etkinlik tabloları ve çözümlü etkinlik kağıtları geliyor. Plan sayfalarındaki üst kutu bu düzene benzer.</span><span class="en">In the sample project (limit unit), each section starts with objectives, time (lesson periods), materials and assessment, then two-column activity tables and worksheets with solutions. The header box on the plan pages follows that idea.</span></div>
+</section>
+
+<!-- SOURCES -->
+<section class="page" id="p-sources">
+  <div class="eyebrow"><span class="tr">Kaynakça</span><span class="en">References</span></div>
+  <h1><span class="tr">Kaynaklar ve yapay zekâ kullanımı</span><span class="en">Sources and AI use</span></h1>
+  <h2><span class="tr">Kaynakça (APA)</span><span class="en">References (APA)</span></h2>
+  <h3 class="sub"><span class="tr">First Pit Stop ve ders planlarında kullanılan kaynaklar</span><span class="en">Sources used in the First Pit Stop and the lesson plans</span></h3>
+  <div class="refs">
+  <p>Aktümen, M. (2015). Dik üçgenden birim çembere trigonometrik fonksiyonlar [From the right triangle to the unit circle: Trigonometric functions]. In İ. Ö. Zembat, M. F. Özmantar, E. Bingölbali, H. Şandır, &amp; A. Delice (Eds.), <i>Tanımları ve tarihsel gelişimleriyle matematiksel kavramlar</i> [Mathematical concepts with their definitions and historical development] (2nd ed., pp. 415–435). Pegem Akademi.</p>
+  <p>Charles, R. I. (2005). Big ideas and understandings as the foundation for elementary and middle school mathematics. <i>Journal of Mathematics Education Leadership, 7</i>(3), 9–24.</p>
+  <p>Hughes-Hallett, D., McCallum, W. G., Gleason, A. M., Connally, E., Flath, D. E., Kalaycıoğlu, S., Lahme, B., Lock, P. F., Lomen, D. O., Lovelock, D., Lozano, G. I., Morris, J., Mumford, D., Osgood, B. G., Patterson, C. L., Quinney, D., Rhea, K. R., Şahin, A. A., Spiegler, A. H., . . . Wootton, A. D. (2021). <i>Calculus: Single and multivariable</i> (8th ed.). Wiley.</p>
+  <p>mathcentre. (2009). <i>Trigonometric equations</i> (mc-TY-trigeqn-2009-1). https://www.mathcentre.ac.uk</p>
+  <p>Ministry of National Education. (n.d.-a). <i>Matematik 11: Etkinlik kitabı</i> [Mathematics 11: Activity book]. Ortaöğretim Genel Müdürlüğü. https://ogmmateryal.eba.gov.tr</p>
+  <p>Ministry of National Education. (n.d.-b). <i>Matematik 11: Kavram öğretimi kitabı</i> [Mathematics 11: Concept teaching book]. Ortaöğretim Genel Müdürlüğü. https://ogmmateryal.eba.gov.tr</p>
+  <p>Ministry of National Education. (2024). <i>Matematik dersi 11. sınıf 3. tema: Nicelikler ve değişimler (1)</i> [Mathematics course, Grade 11, Theme 3: Quantities and changes (1)]. Türkiye Yüzyılı Maarif Modeli. https://tymm.meb.gov.tr/matematik-dersi/unite/281</p>
+  <p>Ministry of National Education. (2025). <i>Ortaöğretim matematik 11. sınıf ders kitabı</i> [Secondary school mathematics Grade 11 textbook]. Devlet Kitapları.</p>
+  <p>Sundstrom, T., &amp; Schlicker, S. (2016). <i>Trigonometry</i>. Grand Valley State University. https://scholarworks.gvsu.edu/books/12</p>
+  <p>Weisstein, E. W. (n.d.). <i>Trigonometric equation</i>. MathWorld—A Wolfram Web Resource. Retrieved November 21, 2026, from https://mathworld.wolfram.com/TrigonometricEquation.html</p>
+  </div>
+  <h3 class="sub"><span class="tr">Yazılım</span><span class="en">Software</span></h3>
+  <p><span class="tr">PDF'ler LaTeX ile, formüller sitede KaTeX ile gösterilir. Simülasyonlar ve site bu proje için yazılmış HTML ve JavaScript'tir.</span><span class="en">The worksheets, answer keys and lesson plans are typeset with LaTeX and the formulas on the site are shown with KaTeX. The simulations and the site are HTML and JavaScript written for this project.</span></p>
+
+  <h2><span class="tr">Yapay zekâ kullanım açıklaması</span><span class="en">Generative AI statement</span></h2>
+  <p><span class="tr">Bu projede yapay zekâ aracı olarak Claude (Anthropic) kullanıldı. Projenin kararları ve içeriği bana aittir; Claude'u bir yardımcı olarak, adım adım çalışarak kullandım.</span><span class="en">I used Claude (Anthropic) as the generative AI tool in this project. The decisions and the content of the project are mine; I used Claude as an assistant, working step by step.</span></p>
+  <h3 class="sub"><span class="tr">Benim yaptıklarım</span><span class="en">What I did</span></h3>
+  <ul>
+   <li><span class="tr">Kazanımı, her dersin odağını, büyük fikirleri, bağlamları (dönme dolap, su çarkı, sarkaç) ve ders sürelerini ben seçtim; hangi fikrin hangi derste işleneceğine ben karar verdim.</span><span class="en">I chose the outcome focus, the big ideas of each lesson, the contexts (Ferris wheel, water wheel, pendulum) and the lesson times; I decided which idea is taught in which lesson.</span></li>
+   <li><span class="tr">Kaynakları (MEB ders kitabı, OGM materyalleri, ders belgeleri, makaleler) ben seçtim ve sağladım; kaynakça yalnızca benim okuduğum kaynakları içerir.</span><span class="en">I chose and provided the sources (the MEB textbook, OGM materials, articles); the reference list contains only sources that I read.</span></li>
+   <li><span class="tr">Taslakların hepsini okudum, yorum yazdım, değiştirttim ya da reddettim (örneğin gösterimi değiştirme, bağlamları çıkarma, derslere köprü soruları ekleme kararları).</span><span class="en">I read all the drafts, commented on them, and had them changed or rejected (for example the decisions to change the notation, to drop contexts and to add bridging questions between lessons).</span></li>
+   <li><span class="tr">Mikro öğretimdeki Su Çarkı etkinliğini ve hocanın geri bildirimini sınıfta ben uyguladım ve derslere yansıttım.</span><span class="en">I carried out the Water Wheel micro-teaching task and received the instructor's feedback myself, and I reflected it in the lessons.</span></li>
+  </ul>
+  <h3 class="sub"><span class="tr">Claude'un yaptıkları</span><span class="en">What Claude did</span></h3>
+  <ul>
+   <li><span class="tr">Bana sorular sordu; ben yanıtladıkça ders akışı için öğretmen sorularını, beklenen öğrenci yanıtlarını ve olası yanlışları taslak olarak yazdı.</span><span class="en">It asked me questions and, as I answered, drafted the teacher questions, the expected student answers and the possible mistakes for the lesson flow.</span></li>
+   <li><span class="tr">Çalışma kağıtlarını, cevap anahtarlarını ve ders planlarını LaTeX'te yazdı; Türkçe–İngilizce çevirileri hazırladı.</span><span class="en">It wrote the worksheets, answer keys and lesson plans in LaTeX and I discussed the drafts with it in Turkish while the final texts are in English.</span></li>
+   <li><span class="tr">Simülasyonların ve sitenin kodunu yazdı.</span><span class="en">It wrote the code of the simulations and of the site.</span></li>
+   <li><span class="tr">Dersler arası tutarlılığı değerlendirdi ve değişiklik önerdi (örneğin harf çakışmaları ve köprü cümleleri); önerilerden hangilerinin uygulanacağına ben karar verdim.</span><span class="en">It assessed the consistency between the lessons and suggested changes (for example letter clashes and bridging sentences); I decided which suggestions to apply.</span></li>
+  </ul>
+  <h3 class="sub"><span class="tr">Kontrol</span><span class="en">Checking</span></h3>
+  <p><span class="tr">Yapay zekâ hata yapabilir. Bu yüzden planları, çalışma kağıtlarını ve cevap anahtarlarını kendim okudum; çözümleri simülasyonlarla karşılaştırdım. Projenin içeriğinden ben sorumluyum.</span><span class="en">Generative AI can make mistakes. For this reason I read the plans, worksheets and answer keys myself and compared the solutions with the simulations. I am responsible for the content of the project.</span></p>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="plan1.js"></script>
+<script src="plan2.js"></script>
+<script src="plan3.js"></script>
+<script>
+var L={tr:{c1:"Öğretmen etkinlikleri",c2:"Öğrenci etkinlikleri",c3:"Süre"},en:{c1:"Teacher activities",c2:"Students' activities",c3:"Time allocated"}};
+function T(tr,en){return '<span class="tr">'+tr+'</span><span class="en">'+en+'</span>';}
+var IDEAS=[
+ {layer:T("I. Temel fikirler","I. Foundations"),items:[
+  ["A1",T("Benzerlik: oranlar şekil büyüse de değişmez","Similarity: ratios stay the same when a figure is scaled")],
+  ["A2",T("Yay uzunluğu ve radyan","Arc length and the radian")],
+  ["A3",T("Birim çemberdeki koordinatlar","Coordinates on the unit circle")],
+  ["B",T("Dönme periyodikliği doğurur","Rotation gives periodicity")]]},
+ {layer:T("II. Fonksiyon olarak trigonometri","II. Trigonometry as functions"),items:[
+  ["C",T("Niteliksel özellikler","Qualitative properties")],
+  ["C1",T("Simetri","Symmetry")],
+  ["C2",T("Tanım kümesine bağlılık","Dependence on the domain")],
+  ["D",T("k·f(mx+r)+s fonksiyon ailesi","The family k·f(mx+r)+s")],
+  ["D1",T("Parametreler bağlam içinde","Parameters in context")]]},
+ {layer:T("III. Denklemler","III. Equations"),items:[
+  ["★1",T("Denklem iki fonksiyonu karşılaştırır","An equation compares two functions")],
+  ["★2",T("Özellikler çözüm kümesini belirler","Properties determine the solution set")],
+  ["★3",T("Özdeşlikler ve denk biçimler (u = mx+r dönüşümü)","Identities and equivalent forms (substitution u = mx+r)")],
+  ["★4",T("Temsiller ve modelleme","Representations and modelling")],
+  ["★5",T("Özdeşlik ile denklem farkı","Identity versus equation")],
+  ["★6",T("Periyot kök sayısını belirler","The period governs the number of roots")],
+  ["★7",T("Çözüm kümesi, tam sayı parametreli sonsuz aile","The solution set as an infinite family with an integer parameter")],
+  ["★E",T("Grafik, sanı, doğrulama ve ispat","Graph, conjecture, verification and proof")]]}
+];
+function ideaHTML(n,check){
+  return IDEAS.map(function(g){return '<div class="layer"><h3>'+g.layer+'</h3><ul class="ideas">'+g.items.map(function(it){
+    var star=it[0].charAt(0)==='★', key='i-'+n+'-'+it[0];
+    var inner='<span class="id">'+it[0]+'</span><span>'+it[1]+'</span>';
+    if(check) inner='<label><input type="checkbox" data-k="'+key+'">'+inner+'</label>';
+    return '<li class="'+(star?'star':'')+'">'+inner+'</li>';}).join('')+'</ul></div>';}).join('');
+}
+function table(title,tag){
+  var rows='';for(var i=0;i<3;i++)rows+='<tr><td>…</td><td>…</td><td>…</td></tr>';
+  return '<h3 class="sub">'+title+'</h3><div class="tbl"><table><thead><tr><th>'+T(L.tr.c1,L.en.c1)+'</th><th>'+T(L.tr.c2,L.en.c2)+'</th><th>'+T(L.tr.c3,L.en.c3)+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function ph(tr,en){return '<div class="ph">'+T(tr,en)+'</div>';}
+function plan(n){
+  return '<div class="eyebrow">'+T("Ders planı "+n+" / 3","Lesson plan "+n+" of 3")+'</div>'+
+  '<h1>'+T("Ders planı "+n+": konu belirlenecek","Lesson plan "+n+": topic to be decided")+'</h1>'+
+  '<div class="row noprint"><button class="btn" data-print>'+T("PDF olarak indir","Download as PDF")+'</button></div>'+
+  '<div class="note noprint">'+T("PDF için bu düğme yazdırma penceresini açar; “PDF olarak kaydet” seç. Düğme çalışmazsa siteyi yeni sekmede aç ya da Ctrl+P (Mac: Cmd+P) kullan. Yazdırma sadece bu planı basar.","The button opens the print window; choose “Save as PDF”. If it does nothing, open the site in its own tab or press Ctrl+P (Mac: Cmd+P). Printing prints only this plan.")+'</div>'+
+  '<div class="meta"><div><b>'+T("Kazanım","Outcome")+'</b>MAT.11.3.2</div><div><b>'+T("Hedefler","Objectives")+'</b>'+T("Bu bölümün sonunda öğrenciler … yapabilecek.","At the end of this section, students will be able to …")+'</div><div><b>'+T("Süre","Time")+'</b>… '+T("ders saati","lesson periods")+'</div><div><b>'+T("Hazırlayan","Prepared by")+'</b>Fatma Durut</div></div>'+
+  '<section class="part"><h2><span class="n">1</span>'+T("Konu","Topic")+'</h2>'+
+   '<h3 class="sub">'+T("Diğer konularla bağlantılar","Connections with other topics")+'</h3>'+ph("Bağlantılar burada yazılacak.","Connections will be written here.")+
+   '<h3 class="sub">'+T("Kazanımın ele alınış derinliği ve genişliği","Depth and breadth of handling the outcome")+'</h3>'+ph("Derinlik ve genişlik burada yazılacak.","Depth and breadth will be written here.")+'</section>'+
+  '<section class="part"><h2><span class="n">2</span>'+T("Matematiksel büyük fikirler","Mathematical big ideas")+'</h2>'+
+   '<p class="noprint">'+T("Bu derste ele alınan fikirleri işaretle. İşaretler bu tarayıcıda saklanır ve PDF’te vurgulu çıkar.","Tick the ideas this plan addresses. Ticks are saved in this browser and appear highlighted in the PDF.")+'</p>'+ideaHTML(n,true)+'</section>'+
+  '<section class="part"><h2><span class="n">3</span>'+T("Ders planı","Lesson plan")+'</h2>'+
+   '<h3 class="sub">(a) '+T("Materyaller","Materials")+'</h3>'+ph("Materyal listesi.","List of materials.")+
+   '<h3 class="sub">(b) '+T("Ön bilgi","Prerequisite knowledge")+'</h3>'+ph("Öğrencilerin önceden bilmesi gerekenler.","What students need to know already.")+
+   table('(c) '+T("Giriş: motivasyon ve ön bilgi tekrarı","Introduction: motivation and review of prerequisites"))+
+   table('(d) '+T("Matematiksel görev(ler)","Mathematical task(s)"))+
+   table('(e) '+T("Sonuç: dersin sentezi","Review: synthesis at the end of the lesson"))+
+   '<h3 class="sub">(f) '+T("Fazla alıştırma soruları","Overlearning practice questions")+'</h3>'+ph("Sorular; neden seçildikleri ve nasıl sıralandıkları.","The questions, why they were chosen, and how they are ordered.")+'</section>'+
+  '<section class="part"><h2><span class="n">4</span>'+T("Değerlendirme","Assessment")+'</h2><div class="two"><div><h3 class="sub">'+T("Biçimlendirici","Formative")+'</h3>'+ph("Seçenekler.","Options.")+'</div><div><h3 class="sub">'+T("Toplam","Summative")+'</h3>'+ph("Seçenekler.","Options.")+'</div></div></section>';
+}
+for(var n=1;n<=3;n++)document.getElementById('p-plan-'+n).innerHTML=plan(n);
+document.getElementById('ideas-static').innerHTML=ideaHTML('s',false);
+/* lesson pages 1 and 2: real content from the LaTeX plans, same template */
+var LESSONS=[null,
+ {tr:'Dönme dolapta K kabini nerede?',en:'Where is cabin K on the Ferris wheel?',data:typeof PLAN1!=='undefined'?PLAN1:null,sim:'simulation-l1.html'},
+ {tr:'Su çarkında kanat nehre ne zaman değer?',en:'When does the paddle touch the river?',data:typeof PLAN2!=='undefined'?PLAN2:null,sim:'simulation-l2.html'},
+ {tr:'Müzedeki sarkaçlar',en:'Pendulums in the museum',data:typeof PLAN3!=='undefined'?PLAN3:null,sim:'simulation-l3.html'}];
+function lessonPage(n){var o=LESSONS[n],el=document.getElementById('p-plan-'+n);if(!o||!o.data)return;
+ function btn(f,lab,alt,l){return '<a class="btn '+(alt?'alt ':'')+l+'" href="'+f+'" target="_blank" rel="noopener">'+lab+'</a>';}
+ el.innerHTML='<div class="eyebrow">'+T('Ders planı '+n+' / 3','Lesson plan '+n+' of 3')+'</div>'+
+ '<h1>'+T('Ders planı '+n+': '+o.tr,'Lesson plan '+n+': '+o.en)+'</h1>'+
+ '<details class="sim noprint"><summary>'+T('Simülasyonu göster (derste yansıtılır)','Show the simulation (projected in class)')+'</summary><iframe src="'+o.sim+'" title="Lesson '+n+' simulation" loading="lazy"></iframe></details>'+
+ '<div class="en">'+o.data.en+'</div>';
+ el.querySelectorAll('.tbl3').forEach(function(t){var r=t.querySelector('tr');if(r&&r.children.length===4){t.className='tbl tbl4';}});
+ el.querySelectorAll('.tbl3,.tbl4').forEach(function(t){var r=t.querySelector('tr');if(r)Array.prototype.forEach.call(r.children,function(c){var h=document.createElement('th');h.innerHTML=c.innerHTML;r.replaceChild(h,c);});});
+}
+lessonPage(1);lessonPage(2);lessonPage(3);
+
+
+/* worksheet gallery, one block per lesson */
+(function(){var host=document.getElementById('ws-lessons');if(!host)return;
+ var NP={1:3,2:2,3:3},TT={1:['Ders planı 1: Dönme dolap','Lesson plan 1: Ferris wheel'],2:['Ders planı 2: Su çarkı','Lesson plan 2: Water wheel'],3:['Ders planı 3: Müzedeki sarkaçlar','Lesson plan 3: Pendulums in the museum']};
+ var pre={1:['ws','key'],2:['ws2','key2'],3:['ws3','key3']};
+ function imgs(n,kind,l){var o='';for(var i=1;i<=NP[n];i++)o+='<img src="'+pre[n][kind]+'_'+l+'-'+i+'.png" alt="'+(kind?'Key':'Worksheet')+' '+n+' page '+i+'">';return '<div class="wsimgs three '+l+'">'+o+'</div>';}
+ var h='';
+ [1,2,3].forEach(function(n){
+  h+='<h2>'+T(TT[n][0],TT[n][1])+'</h2>'+
+  '<h3>'+T('Çalışma kağıdı','Worksheet')+'</h3>'+imgs(n,0,'en')+
+  '<h3>'+T('Cevap anahtarı','Answer key')+'</h3>'+imgs(n,1,'en');});
+ host.innerHTML=h;})();
+
+/* checkboxes */
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+document.querySelectorAll('input[data-k]').forEach(function(cb){
+  var li=cb.closest('li'); if(store(cb.dataset.k)==='1'){cb.checked=true;li.classList.add('picked');}
+  cb.addEventListener('change',function(){li.classList.toggle('picked',cb.checked);store(cb.dataset.k,cb.checked?'1':'0');});
+});
+document.querySelectorAll('.tr').forEach(function(e){e.remove();});
+/* print */
+document.querySelectorAll('[data-print]').forEach(function(b){b.addEventListener('click',function(){try{window.print();}catch(e){}});});
+
+/* English only */
+document.documentElement.dataset.l='en';
+
+/* routing */
+var PAGES=['home','pitstop','overview','plan-1','plan-2','plan-3','simulations','worksheets','guidelines','sources'];
+function route(){var h=(location.hash||'#home').slice(1); if(PAGES.indexOf(h)<0)h='home';
+  document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('on',p.id==='p-'+h);});
+  document.querySelectorAll('.side nav a').forEach(function(a){if(a.dataset.p===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  window.scrollTo(0,0);}
+window.addEventListener('hashchange',route);route();
+
+/* pitstop viewer */
+var N=29,cur=1,img=document.getElementById('pv-img'),num=document.getElementById('pv-num'),th=document.getElementById('pv-thumbs');
+function pn(i){return 'pitstop-p-'+(i<10?'0':'')+i+'.jpg';}
+for(var i=1;i<=N;i++){var b=document.createElement('button');b.innerHTML='<img loading="lazy" alt="'+i+'" src="'+pn(i)+'">';b.setAttribute('aria-label','Page '+i);(function(i){b.onclick=function(){go(i)};})(i);th.appendChild(b);}
+function go(i){cur=Math.max(1,Math.min(N,i));img.src=pn(cur);img.alt='Pit Stop page '+cur;num.textContent=cur+' / '+N;
+  th.querySelectorAll('button').forEach(function(x,j){if(j+1===cur)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current');});}
+document.getElementById('pv-prev').onclick=function(){go(cur-1)};
+document.getElementById('pv-next').onclick=function(){go(cur+1)};
+document.addEventListener('keydown',function(e){if(!document.getElementById('p-pitstop').classList.contains('on'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+go(1);
+try{renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}
+</script>
+</body>
+</html>

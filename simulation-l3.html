@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendulums in the Museum</title>
+<style>
+:root{--bg:#f5f4f0;--surface:#fff;--ink:#1f2a2e;--muted:#5d686c;--line:#d8d6cf;--accent:#601d49;--A:#601d49;--B:#c2410c;--D:#1d6fb8;--lvl:#2c8a55}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+h1{font-size:1.4rem;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+canvas{display:block;width:100%;height:auto}
+button.b{font:inherit;font-weight:700;padding:7px 13px;border-radius:8px;border:1.5px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button.b.p{background:var(--accent);color:#fff}
+button.b[aria-pressed="true"]{background:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:5.5rem 1fr 4rem;align-items:center;gap:8px;margin:6px 0}
+.row label{font-weight:700}.row output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:26px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0}
+.chk label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.chk input{width:18px;height:18px}
+h2{font-size:1.02rem;margin:0 0 6px}
+.out{font-variant-numeric:tabular-nums}
+.out span.d{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+.big{font-size:1.05rem}
+.hid{display:none}
+#lg-tr,#lg-en{display:none!important}
+</style></head><body><div class="wrap">
+<header><h1 data-i="h1"></h1><div><button class="b" id="lg-tr" aria-pressed="false">TR</button> <button class="b" id="lg-en" aria-pressed="true">EN</button></div></header>
+<section class="card"><canvas id="cv" width="1000" height="680" role="img" aria-label="Pendulums and graph of position against time"></canvas></section>
+<div class="grid">
+<section class="card"><h2 data-i="playback"></h2>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="b p" id="play"></button><button class="b" id="restart" data-i="restart"></button>
+ <select id="speed" aria-label="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+ <div class="row"><label for="t" data-i="time"></label><input type="range" id="t" min="0" max="12" step="0.05" value="0"><output id="tv">0.0 s</output></div>
+ <div class="chk"><label><input type="checkbox" id="sA" checked><b style="color:var(--A)">A</b></label><label><input type="checkbox" id="sB" checked><b style="color:var(--B)">B</b></label><label><input type="checkbox" id="sD"><b style="color:var(--D)">D</b></label></div>
+</section>
+<section class="card"><h2 data-i="level"></h2>
+ <div class="row"><label for="c">c</label><input type="range" id="c" min="-40" max="40" step="5" value="15"><output id="cvv">15 cm</output></div>
+ <div class="chk"><label><input type="checkbox" id="times"><span data-i="times"></span></label></div>
+ <div class="out" id="out"></div>
+ <p class="big" id="say"></p>
+</section></div>
+</div>
+<script>
+var LANG=(new URLSearchParams(location.search).get('l')==='tr')?'tr':'en';
+var I={
+ en:{h1:'Pendulums in the Museum',playback:'Playback',restart:'Restart',time:'Time t',level:'Level c',times:'Show the times when d = c',play:'Play',pause:'Pause',
+  s:'s',cm:'cm',sol:'solutions in 0 ≤ t < 12',none:'No solutions: the pendulum never reaches this level.',rule:'Period T',pend:'Pendulum',times_:'times'},
+ tr:{h1:'Müzedeki Sarkaçlar',playback:'Oynatma',restart:'Baştan',time:'Zaman t',level:'Seviye c',times:'d = c olduğu zamanları göster',play:'Oynat',pause:'Durdur',
+  s:'s',cm:'cm',sol:'çözüm (0 ≤ t < 12)',none:'Çözüm yok: sarkaç bu seviyeye hiç gelmez.',rule:'Periyot T',pend:'Sarkaç',times_:'zaman'}};
+function T(k){return I[LANG][k]}
+function dec(x,n){var s=x.toFixed(n);return LANG==='tr'?s.replace('.',','):s}
+// pendulums: d = 30 sin(m t + phi)
+var P={A:{m:Math.PI/3,phi:0,col:'#601d49'},B:{m:Math.PI/3,phi:Math.PI/2,col:'#c2410c'},D:{m:Math.PI,phi:0,col:'#1d6fb8'}};
+var AMP=30,TMAX=12;
+function d(p,t){return AMP*Math.sin(p.m*t+p.phi)}
+function roots(p,c){var r=[];if(Math.abs(c)>AMP+1e-9)return r;var a=Math.asin(Math.max(-1,Math.min(1,c/AMP)));
+ [a,Math.PI-a].forEach(function(b){for(var n=-3;n<=40;n++){var t=(b-p.phi+2*Math.PI*n)/p.m;if(t>=-1e-9&&t<TMAX-1e-9&&!r.some(function(x){return Math.abs(x-t)<1e-7}))r.push(Math.max(0,t))}});
+ return r.sort(function(x,y){return x-y})}
+var cv=document.getElementById('cv'),g=cv.getContext('2d');
+var st={t:0,play:false,last:0};
+function $(i){return document.getElementById(i)}
+function vis(k){return $('s'+k).checked}
+function draw(){
+ var W=1000,H=680;g.clearRect(0,0,W,H);g.font='15px system-ui,sans-serif';
+ var c=+$('c').value;
+ // scene
+ var sx=[170,500,830],names=['A','B','D'];
+ g.fillStyle='#d9d4cc';g.fillRect(30,12,940,12);
+ names.forEach(function(k,i){var p=P[k],x0=sx[i],y0=24,L=190,sc=3.2,dd=d(p,st.t);
+  g.globalAlpha=vis(k)?1:.25;
+  // ruler
+  g.strokeStyle='#999';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+L+20);g.stroke();g.setLineDash([]);
+  g.strokeStyle='#333';g.lineWidth=3;g.beginPath();g.moveTo(x0-120,y0+L+34);g.lineTo(x0+120,y0+L+34);g.stroke();g.lineWidth=1;g.fillStyle='#333';g.textAlign='center';
+  [-30,-15,0,15,30].forEach(function(v){g.beginPath();g.moveTo(x0+v*sc,y0+L+34);g.lineTo(x0+v*sc,y0+L+28);g.stroke();g.fillText(v,x0+v*sc,y0+L+52)});
+  // level marks
+  if(Math.abs(c)<=45){g.strokeStyle='#2c8a55';g.lineWidth=2;g.beginPath();g.moveTo(x0+c*sc,y0+L-6);g.lineTo(x0+c*sc,y0+L+34);g.stroke()}
+  var bx=x0+dd*sc,by=y0+Math.sqrt(L*L-(dd*sc)*(dd*sc));
+  g.strokeStyle=p.col;g.lineWidth=2.5;g.beginPath();g.moveTo(x0,y0);g.lineTo(bx,by);g.stroke();
+  g.fillStyle=p.col;g.beginPath();g.arc(bx,by,17,0,7);g.fill();g.fillStyle='#fff';g.font='bold 15px system-ui';g.fillText(k,bx,by+5);
+  g.font='15px system-ui';g.fillStyle=p.col;g.textAlign='center';g.fillText('d'+k+' = '+dec(dd,1)+' cm',x0,y0+L+78);
+  g.globalAlpha=1});
+ // graph
+ var gx=70,gy=310,gw=900,gh=300,tm=TMAX,dm=45;
+ function X(t){return gx+t/tm*gw}function Y(v){return gy+gh/2-v/dm*gh/2}
+ g.textAlign='right';g.fillStyle='#5d686c';g.strokeStyle='#e4e1d9';g.lineWidth=1;
+ [-30,-15,0,15,30].forEach(function(v){g.beginPath();g.moveTo(gx,Y(v));g.lineTo(gx+gw,Y(v));g.stroke();g.fillText(v,gx-8,Y(v)+5)});
+ g.textAlign='center';for(var q=0;q<=12;q+=1){g.beginPath();g.moveTo(X(q),gy);g.lineTo(X(q),gy+gh);g.stroke();g.fillText(q,X(q),gy+gh+18)}
+ g.fillText('t ('+T('s')+')',gx+gw/2,gy+gh+38);g.save();g.translate(18,gy+gh/2);g.rotate(-Math.PI/2);g.fillText('d ('+T('cm')+')',0,0);g.restore();
+ g.strokeStyle='#333';g.lineWidth=1.5;g.beginPath();g.moveTo(gx,Y(0));g.lineTo(gx+gw,Y(0));g.stroke();
+ // level
+ g.strokeStyle='#2c8a55';g.lineWidth=2.5;g.beginPath();g.moveTo(gx,Y(c));g.lineTo(gx+gw,Y(c));g.stroke();
+ g.fillStyle='#2c8a55';g.textAlign='left';g.font='bold 15px system-ui';g.fillText("d = "+c,gx+4,Y(c)-8);g.font='15px system-ui';
+ names.forEach(function(k){if(!vis(k))return;var p=P[k];g.strokeStyle=p.col;g.lineWidth=3;g.beginPath();
+  for(var i=0;i<=600;i++){var t=i/600*tm,v=d(p,t);if(i)g.lineTo(X(t),Y(v));else g.moveTo(X(t),Y(v))}g.stroke();
+  g.fillStyle=p.col;g.beginPath();g.arc(X(st.t),Y(d(p,st.t)),6,0,7);g.fill();
+  if($('times').checked){roots(p,c).forEach(function(t){g.fillStyle='#fff';g.strokeStyle=p.col;g.lineWidth=2.5;g.beginPath();g.arc(X(t),Y(c),7,0,7);g.fill();g.stroke();
+   g.fillStyle=p.col;g.textAlign='center';g.font='bold 13px system-ui';g.fillText(dec(t,2),X(t),Y(c)+(k==='B'?-14:(k==='D'?24:-14)));g.font='15px system-ui'})}});
+ g.strokeStyle='#888';g.lineWidth=1;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(st.t),gy);g.lineTo(X(st.t),gy+gh);g.stroke();g.setLineDash([]);
+ // outputs
+ var o='',any=false;
+ names.forEach(function(k){if(!vis(k))return;any=true;var r=roots(P[k],c);o+='<div><span class="d" style="background:'+P[k].col+'"></span><b>'+k+'</b>: '+r.length+' '+T('sol')+' &nbsp; ('+T('rule')+' = '+dec(2*Math.PI/P[k].m,0)+' '+T('s')+')</div>'});
+ $('out').innerHTML=o;
+ $('say').textContent=(Math.abs(c)>AMP)?T('none'):'';
+ $('tv').textContent=dec(st.t,1)+' '+T('s');$('cvv').textContent=c+' '+T('cm');$('t').value=st.t;
+}
+function tick(ts){if(st.play){var dt=(ts-st.last)/1000*(+$('speed').value);st.t+=dt;if(st.t>=TMAX)st.t-=TMAX;}st.last=ts;draw();requestAnimationFrame(tick)}
+function setLang(l){LANG=l;document.documentElement.lang=l;document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=T(e.getAttribute('data-i'))});
+ $('lg-tr').setAttribute('aria-pressed',l==='tr');$('lg-en').setAttribute('aria-pressed',l==='en');$('play').textContent=st.play?T('pause'):T('play');document.title=T('h1');draw()}
+$('play').onclick=function(){st.play=!st.play;this.textContent=st.play?T('pause'):T('play')};
+$('restart').onclick=function(){st.t=0;draw()};
+$('t').oninput=function(){st.t=+this.value;draw()};
+['c','sA','sB','sD','times'].forEach(function(i){$(i).oninput=draw;$(i).onchange=draw});
+$('lg-tr').onclick=function(){setLang('tr')};$('lg-en').onclick=function(){setLang('en')};
+setLang(LANG);requestAnimationFrame(function(ts){st.last=ts;tick(ts)});
+</script></body></html>

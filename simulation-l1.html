@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dönme Dolapta K Kabini Nerede? (Simülasyon) / Where Is Cabin K? (Simulation)</title>
+<meta name="claude:search" content="Turkish/English interactive trigonometry simulation (Türkçe / English). Bir dönme dolabın K kabininin yüksekliği cetvelden okunur; kaydırıcılarla açıyı ve yüksekliği değiştirip sin x = m denkleminin çözümlerini çember ve grafik üzerinde görürsünüz. Mor ve krem renkli, iki panelli bir ders aracıdır.">
+<style>
+:root{--plum:#601D49;--rose:#BD5579;--cream:#FFF3D6;--red:#C62828;--ink:#222}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+header{padding:12px 18px;border-bottom:2px solid var(--plum)}
+h1{margin:0;font-size:20px;color:var(--plum)}
+header p{margin:4px 0 0;font-size:14px;color:#555}
+main{display:flex;flex-wrap:wrap;gap:14px;padding:14px 18px}
+.panel{flex:1 1 360px;min-width:300px}
+.panel h2{font-size:14px;margin:0 0 6px;color:var(--plum)}
+canvas{width:100%;border:1px solid #e6d3dd;border-radius:8px;background:#fff;display:block}
+#cA{aspect-ratio:1.5/1}
+#cB{aspect-ratio:1.9/1}
+.ctrl{background:var(--cream);border:1px solid var(--plum);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+.row label{min-width:150px}
+input[type=range]{flex:1 1 160px;accent-color:var(--plum)}
+.val{min-width:150px;font-variant-numeric:tabular-nums;font-weight:600;color:var(--plum)}
+button[aria-pressed=true]{background:var(--plum);color:#fff}
+button{border:1px solid var(--plum);background:#fff;color:var(--plum);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
+button:hover{background:#f5e3ec}
+button.on{background:var(--plum);color:#fff}
+.chk{display:flex;align-items:center;gap:6px;margin:4px 0}
+#info{margin-top:10px;padding:10px 12px;border-left:4px solid var(--rose);background:#fafafa;font-size:15px;min-height:70px}
+#lamp{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ccc;border:1px solid #888;vertical-align:-2px;margin-right:6px}
+#lamp.on{background:#ffd400;box-shadow:0 0 10px 3px #ffd40099}
+.hint{font-size:13px;color:#555;margin-top:6px}
+#lg-tr,#lg-en{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div style="float:right"><button id="lg-tr">TR</button> <button id="lg-en">EN</button></div>
+  <h1 data-i="h1"></h1>
+  <p data-i="intro"></p>
+</header>
+<main>
+  <section class="panel">
+    <h2 data-i="h2a"></h2>
+    <canvas id="cA"></canvas>
+    <div class="ctrl">
+      <div class="row"><label for="sx" data-i="lx"></label><input id="sx" type="range" min="0" max="6.2831853" step="0.005" value="0.5236"><span class="val" id="vx"></span></div>
+      <div class="row"><label for="sm" data-i="lm"></label><input id="sm" type="range" min="-1.4" max="1.4" step="0.05" value="0.5"><span class="val" id="vm"></span></div>
+      <div class="row"><span data-i="quick"></span> 
+        <button data-m="0.5" data-i="b05"></button><button data-m="-0.5" data-i="bm05"></button><button data-m="0.866025">√3/2</button><button data-m="1">1</button><button data-m="1.2" data-i="b12"></button>
+        <button id="play" data-i="play"></button>
+      </div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2 data-i="h2b"></h2>
+    <canvas id="cB"></canvas>
+    <div class="ctrl">
+      <label class="chk"><input type="checkbox" id="showSol"> <span data-i="cSol"></span></label>
+      <label class="chk"><input type="checkbox" id="showMirror"> <span data-i="cMir"></span></label>
+      <label class="chk"><input type="checkbox" id="showMany"> <span data-i="cMany"></span></label>
+    </div>
+    <div id="info"></div>
+    <div class="hint" data-i="hint"></div>
+  </section>
+</main>
+<script>
+(function(){
+var PI=Math.PI, TAU=2*PI;
+var cA=document.getElementById('cA'), cB=document.getElementById('cB');
+var sx=document.getElementById('sx'), sm=document.getElementById('sm');
+var vx=document.getElementById('vx'), vm=document.getElementById('vm');
+var showSol=document.getElementById('showSol'), showMirror=document.getElementById('showMirror'), showMany=document.getElementById('showMany');
+var info=document.getElementById('info'), playBtn=document.getElementById('play');
+var PLUM='#601D49', ROSE='#BD5579', RED='#C62828';
+var playing=false, last=0;
+var LANG='en';
+try{var q=/[?&]l=(tr|en)/.exec(location.search);LANG=q?q[1]:'en';}catch(e){}
+var I={
+ h1:{tr:'Dönme Dolapta K Kabini Nerede?',en:'Where Is Cabin <i>K</i> on the Ferris Wheel?'},
+ intro:{tr:'Dönme dolap önden görünüyor ve saat yönünün tersine dönüyor. Kabinin yüksekliği yandaki cetvelden okunur. Kırmızı çizgi, merak ettiğimiz yüksekliktir (<i>c</i>). <b>Önce tahmin et, sonra çözümleri göster.</b>',en:'The Ferris wheel is seen from the front and turns counterclockwise. The height of the cabin is read from the ruler beside it. The red line is the height we are asking about (<i>c</i>). <b>Guess first, then show the solutions.</b>'},
+ h2a:{tr:'Önden görünüş',en:'Front view'},
+ lx:{tr:'Açı <i>x</i> (kabin)',en:'Angle <i>x</i> (cabin)'},
+ lm:{tr:'Yükseklik <i>c</i> (kırmızı)',en:'Height <i>c</i> (red)'},
+ quick:{tr:'Hızlı seç:',en:'Quick pick:'},
+ b05:{tr:'0,5',en:'0.5'},bm05:{tr:'−0,5',en:'−0.5'},b12:{tr:'1,2',en:'1.2'},
+ play:{tr:'Döndür',en:'Spin'},stop:{tr:'Durdur',en:'Stop'},
+ h2b:{tr:'Grafik: <i>y</i> = sin <i>x</i> ve <i>y</i> = <i>c</i>',en:'Graph: <i>y</i> = sin <i>x</i> and <i>y</i> = <i>c</i>'},
+ cSol:{tr:'Çözümleri göster (bir tur: 0 ≤ <i>x</i> &lt; 2π)',en:'Show the solutions (one turn: 0 ≤ <i>x</i> &lt; 2π)'},
+ cMir:{tr:'Ayna çiftini ve simetri doğrusunu göster',en:'Show the mirror pair and the line of symmetry'},
+ cMany:{tr:'Birkaç tur göster (−2π … 4π) ve bütün çözümleri yaz',en:'Show several turns (−2π … 4π) and write all solutions'},
+ hint:{tr:'Öneri: Önce <i>c</i> değerini seç, kabinin nerede olabileceğini tahmin et. Sonra kutuyu işaretleyip karşılaştır. <i>c</i> = 1,2 iken ne olduğuna bak.',en:'Tip: first choose <i>c</i> and guess where the cabin can be. Then tick the box and compare. See what happens when <i>c</i> = 1.2.'}
+};
+function tt(k){return I[k][LANG];}
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i]').forEach(function(e){e.innerHTML=tt(e.getAttribute('data-i'));});
+  document.getElementById('lg-tr').setAttribute('aria-pressed',LANG==='tr');document.getElementById('lg-en').setAttribute('aria-pressed',LANG==='en');
+  if(playBtn)playBtn.textContent=tt(playing?'stop':'play');
+}
+
+function fmt(n,d){var r=n.toFixed(d).replace('-','−');return LANG==='tr'?r.replace('.',','):r;}
+function piStr(x){ // x radyan -> "5π/6" biçimi
+  var r=x/PI, dens=[1,2,3,4,6];
+  for(var i=0;i<dens.length;i++){var q=dens[i], p=Math.round(r*q);
+    if(Math.abs(r*q-p)<0.004){
+      if(p===0) return '0';
+      var sign=p<0?'−':''; p=Math.abs(p);
+      var num=(p===1?'':p)+'π';
+      return sign+(q===1?num:num+'/'+q);
+    }}
+  return fmt(x,2);
+}
+function solutions(m){
+  if(Math.abs(m)>1+1e-9) return [];
+  var x1=Math.asin(Math.max(-1,Math.min(1,m)));
+  var a=((x1%TAU)+TAU)%TAU, b=(((PI-x1)%TAU)+TAU)%TAU;
+  var s=[a,b].sort(function(u,v){return u-v});
+  if(Math.abs(s[0]-s[1])<1e-6) s=[s[0]];
+  return s;
+}
+function setupCanvas(c){
+  var dpr=window.devicePixelRatio||1, w=c.clientWidth, h=c.clientHeight;
+  if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+  var g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  return {g:g,w:w,h:h};
+}
+function dot(g,x,y,r,col){g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=col;g.fill();}
+function text(g,t,x,y,font,col,al){g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.textBaseline='middle';g.fillText(t,x,y);}
+
+function drawA(){
+  var o=setupCanvas(cA), g=o.g, W=o.w, H=o.h;
+  var x=+sx.value, m=+sm.value;
+  var s=Math.min(W/4.0,H/3.4), ox=W*0.42, oy=H*0.47;
+  function X(u){return ox+u*s} function Y(v){return oy-v*s}
+  // ayaklar ve zemin
+  g.lineCap='round';g.strokeStyle='rgba(96,29,73,0.4)';g.lineWidth=3;
+  g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(-0.5),Y(-1.5));g.moveTo(X(0),Y(0));g.lineTo(X(0.5),Y(-1.5));g.stroke();
+  g.lineWidth=5;g.beginPath();g.moveTo(X(-0.95),Y(-1.5));g.lineTo(X(0.95),Y(-1.5));g.stroke();g.lineCap='butt';
+  // kollar
+  g.strokeStyle='rgba(96,29,73,0.2)';g.lineWidth=1.5;
+  [30,60,120,150,210,240,300,330].forEach(function(a){var r=a*PI/180;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(Math.cos(r)),Y(Math.sin(r)));g.stroke();});
+  // eksenler
+  g.strokeStyle='#bbb';g.lineWidth=1;
+  g.beginPath();g.moveTo(X(-1.25),Y(0));g.lineTo(X(1.35),Y(0));g.moveTo(X(0),Y(-1.25));g.lineTo(X(0),Y(1.3));g.stroke();
+  // çember
+  g.strokeStyle=PLUM;g.lineWidth=2.5;g.beginPath();g.arc(X(0),Y(0),s,0,TAU);g.stroke();
+  // kabinler
+  for(var ci=0;ci<12;ci++){var r0=ci*PI/6;g.beginPath();g.arc(X(Math.cos(r0)),Y(Math.sin(r0)),0.08*s,0,TAU);g.fillStyle='#f3c9d9';g.fill();g.strokeStyle=PLUM;g.lineWidth=1.6;g.stroke();}
+  // etiketler
+  var labs=[30,60,90,120,150,180,210,240,270,300,330];
+  labs.forEach(function(a){var r=a*PI/180;
+    text(g,piStr(r),X(1.3*Math.cos(r)),Y(1.3*Math.sin(r)),'11px system-ui','#555','center');});
+  // cetvel
+  var px=X(1.95);
+  g.strokeStyle='#111';g.lineWidth=4;g.beginPath();g.moveTo(px,Y(-1.15));g.lineTo(px,Y(1.15));g.stroke();
+  text(g,LANG==='tr'?'cetvel':'ruler',px+4,Y(1.27),'12px system-ui','#333','center');
+  [-1,-0.5,0,0.5,1].forEach(function(t){g.lineWidth=1.5;g.strokeStyle='#111';g.beginPath();g.moveTo(px,Y(t));g.lineTo(px+8,Y(t));g.stroke();
+    text(g,fmt(t,t%1?1:0),px+12,Y(t),'11px system-ui','#333','left');});
+  // kırmızı çizgi
+  var mm=Math.max(-1.3,Math.min(1.3,m));
+  g.strokeStyle=RED;g.lineWidth=3;g.beginPath();g.moveTo(px-12,Y(mm));g.lineTo(px+12,Y(mm));g.stroke();
+  var sols=solutions(m), sh=showSol.checked, mir=showMirror.checked;
+  if(sh){
+    g.setLineDash([6,4]);g.strokeStyle=RED;g.lineWidth=1.5;g.beginPath();g.moveTo(X(-1.15),Y(mm));g.lineTo(px,Y(mm));g.stroke();g.setLineDash([]);
+    sols.forEach(function(a){g.beginPath();g.arc(X(Math.cos(a)),Y(Math.sin(a)),0.14*s,0,TAU);g.strokeStyle=RED;g.lineWidth=3;g.stroke();
+      text(g,piStr(a),X(Math.cos(a)*0.72),Y(Math.sin(a)-(Math.sin(a)>=0?0.13:-0.13)),'bold 12px system-ui',RED,'center');});
+  }
+  if(sh&&mir&&sols.length===2){
+    g.setLineDash([4,4]);g.strokeStyle=ROSE;g.lineWidth=1.5;g.beginPath();g.moveTo(X(0),Y(-1.2));g.lineTo(X(0),Y(1.25));g.stroke();g.setLineDash([]);
+    text(g,'y ekseni',X(0)+6,Y(1.5),'11px system-ui',ROSE,'left');
+  }
+  // kol ve kabin
+  var tx=X(Math.cos(x)), ty=Y(Math.sin(x));
+  g.strokeStyle='rgba(96,29,73,0.55)';g.lineWidth=3;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(tx,ty);g.stroke();
+  dot(g,X(0),Y(0),5,PLUM);text(g,'M',X(0)-12,Y(0)-11,'12px system-ui','#333','center');
+  // yatay çizgi (kabin -> cetvel)
+  g.setLineDash([2,4]);g.strokeStyle='#777';g.lineWidth=1.2;g.beginPath();g.moveTo(tx,ty);g.lineTo(px,ty);g.stroke();g.setLineDash([]);
+  g.beginPath();g.arc(tx,ty,0.12*s,0,TAU);g.fillStyle='#e53935';g.fill();g.strokeStyle=PLUM;g.lineWidth=2;g.stroke();text(g,'K',X(0.78*Math.cos(x)),Y(0.78*Math.sin(x)),'bold 15px system-ui',RED,'center');
+  // okunan değer
+  dot(g,px,ty,5.5,'#222');
+  // yay işareti
+  g.strokeStyle=PLUM;g.lineWidth=1.5;g.beginPath();g.arc(X(0),Y(0),0.28*s,0,-x,true);g.stroke();
+  text(g,'x',X(0.38*Math.cos(x/2)),Y(0.38*Math.sin(x/2)),'italic 13px serif',PLUM,'center');
+}
+
+function drawB(){
+  var o=setupCanvas(cB), g=o.g, W=o.w, H=o.h;
+  var x=+sx.value, m=+sm.value, many=showMany.checked;
+  var x0=many?-2*PI:0, x1=many?4*PI:TAU;
+  var ml=46, mr=26, mt=16, mb=34, pw=W-ml-mr, ph=H-mt-mb;
+  function X(u){return ml+(u-x0)/(x1-x0)*pw} function Y(v){return mt+(1.45-v)/2.9*ph}
+  // ızgara
+  var step=PI/6, lab=many?PI/2:PI/6;
+  g.lineWidth=1;
+  for(var u=Math.ceil(x0/step)*step;u<=x1+1e-6;u+=step){g.strokeStyle='#f0d9e3';g.beginPath();g.moveTo(X(u),Y(1.45));g.lineTo(X(u),Y(-1.45));g.stroke();}
+  [-1,-0.5,0.5,1].forEach(function(v){g.strokeStyle='#f0d9e3';g.beginPath();g.moveTo(X(x0),Y(v));g.lineTo(X(x1),Y(v));g.stroke();text(g,fmt(v,v%1?1:0),ml-6,Y(v),'11px system-ui','#444','right');});
+  g.strokeStyle='#222';g.lineWidth=1.6;g.beginPath();g.moveTo(X(x0),Y(0));g.lineTo(X(x1),Y(0));g.moveTo(X(0),Y(1.45));g.lineTo(X(0),Y(-1.45));g.stroke();
+  text(g,'0',ml-6,Y(0),'11px system-ui','#444','right');
+  for(var u2=Math.ceil(x0/lab)*lab;u2<=x1+1e-6;u2+=lab){if(Math.abs(u2)<1e-9)continue;text(g,piStr(u2),X(u2),H-mb+14,'10px system-ui','#444','center');}
+  // sinüs
+  g.strokeStyle=PLUM;g.lineWidth=2.6;g.beginPath();
+  for(var i=0;i<=600;i++){var xx=x0+(x1-x0)*i/600;var px=X(xx),py=Y(Math.sin(xx));if(i===0)g.moveTo(px,py);else g.lineTo(px,py);}g.stroke();
+  // tek tur sınırı (çok tur gösteriminde)
+  if(many){g.setLineDash([3,3]);g.strokeStyle='#999';g.lineWidth=1;[0,TAU].forEach(function(b){g.beginPath();g.moveTo(X(b),Y(1.45));g.lineTo(X(b),Y(-1.45));g.stroke();});g.setLineDash([]);}
+  // y=m
+  var mm=Math.max(-1.4,Math.min(1.4,m));
+  g.strokeStyle=RED;g.lineWidth=2;g.beginPath();g.moveTo(X(x0),Y(mm));g.lineTo(X(x1),Y(mm));g.stroke();
+  if(many)text(g,'y = '+fmt(m,2),X(x0)+4,Y(mm)-9,'bold 12px system-ui',RED,'left');else text(g,'y = '+fmt(m,2),X(x1)-4,Y(mm)-9,'bold 12px system-ui',RED,'right');
+  var sols=solutions(m);
+  if(showSol.checked){
+    var pts=[];
+    if(many){for(var k=-2;k<=2;k++)sols.forEach(function(a){var v=a+k*TAU;if(v>=x0-1e-9&&v<=x1+1e-9)pts.push(v);});}
+    else pts=sols.slice();
+    pts.forEach(function(v){dot(g,X(v),Y(m),5.5,RED);
+      text(g,piStr(v),X(v),Y(m)+(m>0.7?16:-14),'bold 11px system-ui',RED,'center');});
+    if(showMirror.checked&&sols.length===2){
+      var mid=(sols[0]+sols[1])/2;
+      var axes=many?[mid-TAU,mid,mid+TAU]:[mid];
+      g.setLineDash([5,4]);g.strokeStyle=ROSE;g.lineWidth=1.5;
+      axes.forEach(function(a){if(a<x0||a>x1)return;g.beginPath();g.moveTo(X(a),Y(1.45));g.lineTo(X(a),Y(-1.45));g.stroke();});
+      g.setLineDash([]);
+      text(g,'x = '+piStr(mid),X(mid)+5,Y(-1.3),'11px system-ui',ROSE,'left');
+    }
+  }
+  // geçerli top
+  if(!many||(x>=x0&&x<=x1)){dot(g,X(x),Y(Math.sin(x)),6,'#222');g.strokeStyle='#777';g.setLineDash([2,3]);g.lineWidth=1;g.beginPath();g.moveTo(X(x),Y(0));g.lineTo(X(x),Y(Math.sin(x)));g.stroke();g.setLineDash([]);}
+  text(g,'x',W-mr+10,Y(0),'italic 13px serif','#222','left');
+  text(g,'y',X(0)+8,mt+2,'italic 13px serif','#222','left');
+}
+
+function updateInfo(){
+  var x=+sx.value, m=+sm.value, h=Math.sin(x);
+  var lit=Math.abs(h-m)<0.02;
+  var html='<div><b>'+(LANG==='tr'?(lit?'Kabin '+fmt(m,2)+' m yüksekliğinde.':'Kabin şu an '+fmt(h,2)+' m yüksekliğinde.'):(lit?'The cabin is at height '+fmt(m,2)+' m.':'The cabin is now at height '+fmt(h,2)+' m.'))+'</b> '+(LANG==='tr'?'Yükseklik':'Height')+' = sin <i>x</i> = '+fmt(h,2)+'</div>';
+  if(showSol.checked){
+    var sols=solutions(m);
+    if(sols.length===0){html+=LANG==='tr'?'<div>sin <i>x</i> = '+fmt(m,2)+' için çözüm yok: Ç = ∅. Kabin ±1 m\'den öteye çıkamaz.</div>':'<div>No solution for sin <i>x</i> = '+fmt(m,2)+': S = ∅. The cabin cannot go beyond ±1 m.</div>';}
+    else{
+      var list=sols.map(piStr).join(', ');
+      html+='<div>'+(LANG==='tr'?'Bir turda (':'In one turn (')+'0 ≤ <i>x</i> &lt; 2π) sin <i>x</i> = '+fmt(m,2)+': '+(LANG==='tr'?'Ç':'S')+' = {'+list+'}</div>';
+      if(showMany.checked){
+        var a=sols.map(function(v){return '<i>x</i> = '+piStr(v)+' + 2<i>k</i>π';}).join(' &nbsp;∨&nbsp; ');
+        html+='<div>'+(LANG==='tr'?'Bütün çözümler: Ç':'All solutions: S')+' = {<i>x</i> : '+a+', <i>k</i> ∈ ℤ}</div>';
+      }
+    }
+  }else{html+='<div style="color:#666">'+(LANG==='tr'?'Tahminini yap, sonra “Çözümleri göster”i işaretle.':'Make your guess, then tick “Show the solutions”.')+'</div>';}
+  info.innerHTML=html;
+}
+function draw(){
+  vx.textContent=fmt(+sx.value,2)+' rad ≈ '+piStr(+sx.value);
+  vm.textContent=fmt(+sm.value,2);
+  drawA();drawB();updateInfo();
+}
+[sx,sm,showSol,showMirror,showMany].forEach(function(e){e.addEventListener('input',draw);});
+document.querySelectorAll('button[data-m]').forEach(function(b){b.addEventListener('click',function(){sm.value=b.getAttribute('data-m');draw();});});
+function loop(t){if(playing){var dt=(t-last)/1000;last=t;var v=+sx.value+dt*0.6;if(v>=TAU)v-=TAU;sx.value=v;draw();requestAnimationFrame(loop);}}
+playBtn.addEventListener('click',function(){playing=!playing;playBtn.textContent=tt(playing?'stop':'play');playBtn.classList.toggle('on',playing);if(playing){last=performance.now();requestAnimationFrame(loop);}});
+window.addEventListener('resize',draw);
+function setL(l){LANG=l;try{localStorage.setItem('sced431-lang',l);}catch(e){}applyLang();draw();}
+document.getElementById('lg-tr').onclick=function(){setL('tr')};document.getElementById('lg-en').onclick=function(){setL('en')};
+applyLang();
+draw();
+})();
+</script>
+</body>
+</html>
